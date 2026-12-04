@@ -5,8 +5,11 @@ Versions are tagged in the `VERSION` file and embedded in the script as `STATUSL
 
 ## [Unreleased]
 
-- README: since Claude Code 2.1.336, `context_window.used_percentage` counts against the auto-compact window, like `/context`, so the context bar reaches 100% where auto-compact runs instead of at the end of the full window. The script shows the value as before; the README now says what it measures. A live 2.1.336 payload with a 1M window and a 400K auto-compact window reported 182,683 tokens as 46%
-- README: Ultra has no 5-hour limit, so only the 7-day and per-model bars show; the plan sections now name Pro, Max and Ultra
+## [0.15.0] — 2026-12-04
+
+- **Context bar shows the share of the full window again**: Claude Code 2.1.336 changed `context_window.used_percentage` to count against the auto-compact window, like `/context`, so the bar jumped (a live payload with a 1M window and a 400K auto-compact window reported 182,683 tokens as 46%). The bar and number now show `current_usage` input tokens / `context_window_size` (18% in that payload). The colour still follows `used_percentage`, so it turns yellow at 70% and red at 90% of the way to auto-compact. Without a token count or a window size the bar shows `used_percentage` as before
+- README: name Pro, Max and Ultra in the plan sections. Verified Ultra accounts have no 5-hour limit, so only the 7-day and per-model bars show
+- Tests: +13 cases (full-window number and bar in both themes, colour from `used_percentage` cyan / yellow / red in both themes, truncation, 200K window, no window size, no token count, no `used_percentage`) (317 → 330)
 
 ## [0.14.0] — 2026-11-24
 
