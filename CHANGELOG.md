@@ -5,6 +5,9 @@ Versions are tagged in the `VERSION` file and embedded in the script as `STATUSL
 
 ## [Unreleased]
 
+- README: since Claude Code 2.1.336, `context_window.used_percentage` counts against the auto-compact window, like `/context`, so the context bar reaches 100% where auto-compact runs instead of at the end of the full window. The script shows the value as before; the README now says what it measures. A live 2.1.336 payload with a 1M window and a 400K auto-compact window reported 182,683 tokens as 46%
+- README: Ultra has no 5-hour limit, so only the 7-day and per-model bars show; the plan sections now name Pro, Max and Ultra
+
 ## [0.14.0] — 2026-11-24
 
 - **Cold cache cost** (`prompt_cache.recache_tokens_if_cold`): `⚡cold` is followed in grey by the tokens the next request writes to the cache again (`⚡cold 116k`). Claude Code reports null right after a compaction, and then nothing is added

@@ -16,13 +16,13 @@ The default status line tells you very little. This one turns everything that ma
 
 ## Features
 
-- ❤ **Health-bar rate limits** — 5-hour and 7-day windows with countdown to reset
+- ❤ **Health-bar rate limits** — 5-hour and 7-day windows with countdown to reset (Ultra has no 5-hour limit, so only the 7-day bar shows)
 - ❤ **Per-model weekly caps** — a third bar for model-scoped limits such as the Fable weekly cap (needs the optional usage hook, see below)
-- 🧠 **Context window meter** — know exactly how much headroom you have
+- 🧠 **Context window meter** — how much room is left before auto-compact
 - ⚡ **Cache hit ratio** — realtime feedback that your prompt caching is actually working, plus how long a warm cache has left, a grey `⚡cold` with the tokens the next request re-caches once it expires, and a yellow `✗N` cache-miss count with the likely cause
 - ⚠ **200k threshold alert** — loud warning the moment per-token pricing jumps
 - 🔮 **Total casting time** — how long you've been waiting on Claude this session
-- 💰 **Session cost** — equivalent API cost, even on Pro/Max subscriptions
+- 💰 **Session cost** — equivalent API cost, even on Pro, Max and Ultra subscriptions
 - 📈 **Lines changed** — `+/-` counter for edits made in this session
 - 🆕 **Update alert** — version number flips to a yellow badge the instant a newer release hits your local changelog cache
 - 📁 **Workspace + worktree** — Current dir basename and `--worktree` name always visible
@@ -43,14 +43,14 @@ The default status line tells you very little. This one turns everything that ma
 - **Session name** — `#<name>` when the session was named via `--name` or `/rename`, helpful for juggling multiple sessions
 - **Worktree** — `🌳<name>` when working inside a linked git worktree (prefers `worktree.name` from `--worktree` sessions, falls back to `workspace.git_worktree`). Appends `⎇<branch>` in dim gray when the worktree's git branch is known
 - **Added dirs** — `+N` after the workspace dir name when extra directories are mounted via `/add-dir` (e.g., `📁 myproj+2` = working in `myproj` with 2 extra dirs in scope)
-- **Context** — Context window usage (🧠 or 🍄)
-- **Cost** — Session cost in USD. For Pro/Max subscribers, this shows the **equivalent API cost** — a fun way to see how much value you're getting from your subscription
+- **Context** — How full the context is (🧠 or 🍄), taken as is from `context_window.used_percentage`. Cyan below 70%, yellow from 70%, red from 90%. Since Claude Code 2.1.336 the percentage counts against the auto-compact window, like `/context`: 100% is where auto-compact runs, not the end of the full window. With a 1M window and a 400K auto-compact window, 183k tokens shows as 46%, not 18%. Change the auto-compact window with `/autocompact`. Earlier versions count against the full window
+- **Cost** — Session cost in USD. For Pro, Max and Ultra subscribers, this shows the **equivalent API cost** — a fun way to see how much value you're getting from your subscription
 - **+N/-N** — Lines of code added/removed this session
 - **Version** — Claude Code version, dim gray when up to date
 
-### Pro/Max only
+### Pro, Max and Ultra only
 
-- **5h / 7d** — Rate-limit health bars for the 5-hour and 7-day rolling windows
+- **5h / 7d** — Rate-limit health bars for the 5-hour and 7-day rolling windows. A bar shows only when Claude Code reports its window. Verified Ultra accounts have no 5-hour limit, so they see 7d and the per-model bars only
   - 🟢 Green: safe · 🟡 Yellow: moderate · 🔴 Red: slow down!
   - ↻ Countdown to reset (e.g. `↻2h29m`, `↻1d4h`)
 - **Fable / per-model bars** — One more bar per model-scoped weekly cap, labelled with the model name, same colours and cooldown icon as 7d. Needs the optional usage hook (see [Per-model weekly caps](#per-model-weekly-caps-optional))
