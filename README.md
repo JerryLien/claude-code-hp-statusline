@@ -18,7 +18,7 @@ The default status line tells you very little. This one turns everything that ma
 
 - ❤ **Health-bar rate limits** — 5-hour and 7-day windows with countdown to reset (Ultra has no 5-hour limit, so only the 7-day bar shows)
 - ❤ **Per-model weekly caps** — a third bar for model-scoped limits such as the Fable weekly cap (needs the optional usage hook, see below)
-- 🧠 **Context window meter** — how much room is left before auto-compact
+- 🧠 **Context window meter** — how much of the window is in use, coloured by how close auto-compact is
 - ⚡ **Cache hit ratio** — realtime feedback that your prompt caching is actually working, plus how long a warm cache has left, a grey `⚡cold` with the tokens the next request re-caches once it expires, and a yellow `✗N` cache-miss count with the likely cause
 - ⚠ **200k threshold alert** — loud warning the moment per-token pricing jumps
 - 🔮 **Total casting time** — how long you've been waiting on Claude this session
@@ -43,7 +43,7 @@ The default status line tells you very little. This one turns everything that ma
 - **Session name** — `#<name>` when the session was named via `--name` or `/rename`, helpful for juggling multiple sessions
 - **Worktree** — `🌳<name>` when working inside a linked git worktree (prefers `worktree.name` from `--worktree` sessions, falls back to `workspace.git_worktree`). Appends `⎇<branch>` in dim gray when the worktree's git branch is known
 - **Added dirs** — `+N` after the workspace dir name when extra directories are mounted via `/add-dir` (e.g., `📁 myproj+2` = working in `myproj` with 2 extra dirs in scope)
-- **Context** — How full the context is (🧠 or 🍄), taken as is from `context_window.used_percentage`. Cyan below 70%, yellow from 70%, red from 90%. Since Claude Code 2.1.336 the percentage counts against the auto-compact window, like `/context`: 100% is where auto-compact runs, not the end of the full window. With a 1M window and a 400K auto-compact window, 183k tokens shows as 46%, not 18%. Change the auto-compact window with `/autocompact`. Earlier versions count against the full window
+- **Context** — How much of the full context window is in use (🧠 or 🍄): the input tokens of the latest request (`context_window.current_usage`) divided by `context_window_size`. The colour shows how close auto-compact is. It follows `context_window.used_percentage`, which since Claude Code 2.1.336 counts against the auto-compact window, like `/context`: cyan below 70%, yellow from 70%, red from 90%. With a 1M window and a 400K auto-compact window, 300k tokens shows a yellow 30%, and auto-compact runs at about 37%. Change the auto-compact window with `/autocompact`. Without a token count or a window size, the bar shows `used_percentage` as is
 - **Cost** — Session cost in USD. For Pro, Max and Ultra subscribers, this shows the **equivalent API cost** — a fun way to see how much value you're getting from your subscription
 - **+N/-N** — Lines of code added/removed this session
 - **Version** — Claude Code version, dim gray when up to date

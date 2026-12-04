@@ -8,7 +8,7 @@
 
 # Bump on each release; the companion update-check hook compares this
 # against the latest VERSION file on GitHub.
-STATUSLINE_HP_VERSION="0.14.0"
+STATUSLINE_HP_VERSION="0.15.0"
 export STATUSLINE_HP_VERSION
 
 input=$(cat)
@@ -437,6 +437,16 @@ if cache_state:
 
 ctx_size = g(d, "context_window", "context_window_size") or 0
 is_1m_ctx = 1 if ctx_size >= 1_000_000 else 0
+# Context bar. Since Claude Code 2.1.336 used_percentage counts against the
+# auto-compact window (like /context), not the full window. The bar and number
+# show the share of the full window (current_usage tokens / window size); the
+# colour keeps following used_percentage, so it still warns before
+# auto-compact. Missing tokens or window size: used_percentage alone, as before.
+ctx_color = ctx
+if _is_num(ctx_size) and ctx_size > 0 and _cache_total > 0:
+    ctx = int(_cache_total * 100 / ctx_size)
+    if g(d, "context_window", "used_percentage") is None:
+        ctx_color = ctx
 # Only an explicit off is shown: Claude Code reports enabled=true whenever
 # the model cannot turn thinking off (Fable 5.1, Opus 5.5), so on says nothing.
 thinking_off = 1 if g(d, "thinking", "enabled") is False else 0
@@ -509,6 +519,7 @@ c = f"{cost:.4f}" if isinstance(cost, (int, float)) else ""
 
 print(f"MODEL=\"{sh(model)}\"")
 print(f"CTX={ctx}")
+print(f"CTX_COLOR={ctx_color}")
 print(f"FIVE_H=\"{fh}\"")
 print(f"SEVEN_D=\"{sd}\"")
 print(f"FH_RESET=\"{fmt_remaining(fh_reset)}\"")
@@ -684,9 +695,12 @@ status_bar() {
   fi
 }
 
-# Context bar
+# Context bar: <pct> fills the bar and is printed; <colour pct> (default: pct)
+# picks the colour, so a bar of the full window can still warn before
+# auto-compact
 ctx_bar() {
   local pct=${1:-0}
+  local color_pct=${2:-$pct}
   local width=10
 
   # Clamp to [0, 100]
@@ -697,8 +711,8 @@ ctx_bar() {
   local empty=$(( width - filled ))
 
   local color
-  if [ "$pct" -ge 90 ]; then color="$RED"
-  elif [ "$pct" -ge 70 ]; then color="$YELLOW"
+  if [ "$color_pct" -ge 90 ]; then color="$RED"
+  elif [ "$color_pct" -ge 70 ]; then color="$YELLOW"
   else color="$CYAN"; fi
 
   local bar_fill=""
@@ -808,7 +822,7 @@ while [ "$scoped_i" -lt "${SCOPED_COUNT:-0}" ]; do
 done
 
 # Context window
-parts_row2+="  $(ctx_bar "$CTX")"
+parts_row2+="  $(ctx_bar "$CTX" "${CTX_COLOR:-$CTX}")"
 
 # Cache hit ratio; a warm prompt cache adds its time to expiry, a cold one
 # replaces the ratio (the next request re-caches regardless of the last ratio)

@@ -556,6 +556,34 @@ RL_7D_ONLY='{"model":{"display_name":"Opus"},"rate_limits":{"seven_day":{"used_p
 assert_plain contains     "c19-seven-day-only-renders"   "rpg"   "$RL_7D_ONLY" "7d ["
 assert_plain not_contains "c19-seven-day-only-no-5h"     "rpg"   "$RL_7D_ONLY" "5h"
 
+# C20 context bar (Claude Code 2.1.336+ counts used_percentage against the
+# auto-compact window): bar and number show the share of the full window,
+# current_usage tokens / context_window_size; the colour keeps following
+# used_percentage so it still warns before auto-compact.
+ctx_json() {  # <tokens or ""> <window size or ""> <used_percentage or "">
+  local cw="" sep=""
+  [ -n "$1" ] && { cw+="\"current_usage\":{\"input_tokens\":2,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":$(($1 - 2))}"; sep=","; }
+  [ -n "$2" ] && { cw+="${sep}\"context_window_size\":$2"; sep=","; }
+  [ -n "$3" ] && cw+="${sep}\"used_percentage\":$3"
+  printf '{"model":{"display_name":"Opus"},"context_window":{%s}}' "$cw"
+}
+CTX_140K=$(ctx_json 140000 1000000 35)
+CTX_300K=$(ctx_json 300000 1000000 75)
+CTX_360K=$(ctx_json 360000 1000000 90)
+assert_plain contains     "c20-ctx-full-window-pct"      "rpg"   "$CTX_140K" "14%"
+assert_plain not_contains "c20-ctx-not-autocompact-pct"  "rpg"   "$CTX_140K" "35%"
+assert_plain contains     "c20-ctx-full-window-bar"      "rpg"   "$CTX_140K" "▮▯▯▯▯▯▯▯▯▯ 14%"
+assert_plain contains     "c20-ctx-full-window-bloom"    "bloom" "$CTX_140K" "14%"
+assert_contains "c20-ctx-cyan-far-from-compact"    "rpg"   "$CTX_140K" $'\033[36m14%'
+assert_contains "c20-ctx-yellow-near-compact"      "rpg"   "$CTX_300K" $'\033[33m30%'
+assert_contains "c20-ctx-red-at-compact"           "rpg"   "$CTX_360K" $'\033[31m36%'
+assert_contains "c20-ctx-yellow-near-compact-bloom" "bloom" "$CTX_300K" $'\033[33m30%'
+assert_plain contains "c20-ctx-truncates"          "rpg" "$(ctx_json 149999 1000000 37)" "14%"
+assert_plain contains "c20-ctx-200k-window"        "rpg" "$(ctx_json 150000 200000 75)" "75%"
+assert_plain contains "c20-ctx-no-size-uses-used"  "rpg" "$(ctx_json 140000 "" 42)" "42%"
+assert_plain contains "c20-ctx-no-usage-uses-used" "rpg" "$(ctx_json "" 1000000 42)" "42%"
+assert_contains "c20-ctx-no-used-colours-by-full"  "rpg" "$(ctx_json 950000 1000000 "")" $'\033[31m95%'
+
 # C3 1M context window badge
 assert_contains "c3-1m-badge" "rpg" \
   '{"model":{"display_name":"Opus"},"context_window":{"context_window_size":1000000}}' \
