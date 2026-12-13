@@ -5,6 +5,8 @@ Versions are tagged in the `VERSION` file and embedded in the script as `STATUSL
 
 ## [Unreleased]
 
+## [0.15.1] — 2026-12-13
+
 - README: with a 1M window and a 400K auto-compact window, auto-compact runs at about 40% of the context bar, not 37%
 
 ## [0.15.0] — 2026-12-04
