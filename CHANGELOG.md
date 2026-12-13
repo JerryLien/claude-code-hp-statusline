@@ -5,6 +5,8 @@ Versions are tagged in the `VERSION` file and embedded in the script as `STATUSL
 
 ## [Unreleased]
 
+- README: with a 1M window and a 400K auto-compact window, auto-compact runs at about 40% of the context bar, not 37%
+
 ## [0.15.0] — 2026-12-04
 
 - **Context bar shows the share of the full window again**: Claude Code 2.1.336 changed `context_window.used_percentage` to count against the auto-compact window, like `/context`, so the bar jumped (a live payload with a 1M window and a 400K auto-compact window reported 182,683 tokens as 46%). The bar and number now show the input tokens of the latest request (`current_usage`: `input_tokens` + `cache_creation_input_tokens` + `cache_read_input_tokens`) / `context_window_size` (18% in that payload). The colour still follows `used_percentage`, so it turns yellow at 70% and red at 90% of the way to auto-compact: in that setup, 300k tokens shows a yellow 30%. Without a token count or a window size the bar shows `used_percentage` as before
